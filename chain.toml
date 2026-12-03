@@ -1,12 +1,10 @@
 [Package]
-  Name = "vibeonline/razorinput"
   Description = "Oversimplifying input handlers"
-  Version = "0.1.7"
   License = "MIT"
+  Name = "vibeonline/razorinput"
+  Version = "0.1.7"
   Website = "https://sawblade-entertainment.github.io/pkg-razor-input/"
 
-[Tools]
-  StyLua = "JohnnyMorganz/StyLua@2.6.0"
-  Selene = "Kampfkarren/selene@0.32.0"
-
 [Packages]
+
+[Tools]

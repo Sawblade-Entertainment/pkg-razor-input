@@ -1,5 +1,5 @@
-RazorInput = use("razorinput")
-RunService = use("RunService")
+local RazorInput = use "razorinput"
+local RunService = use "RunService"
 
 -- Mocking InputObject since it cannot be instantiated in Luau/Roblox
 type MockInputObject = {
@@ -97,7 +97,7 @@ local function runKeyboardTests()
 
 	-- Simulate Release
 	RazorInput:input(createMockInput(Enum.KeyCode.Space, Enum.UserInputState.End) :: any)
-	assert(actionValue == false, "Action should receive 'false' for released")
+	assert(not actionValue, "Action should receive 'false' for released")
 	print("✅ bindAction passed")
 
 	-- Test 3: bindAxis (Single Key)
@@ -661,7 +661,7 @@ local function runMouseTests()
 	local look = RazorInput.mouseLook({ sensitivity = 0.5 })
 	local moves: { { any } } = {}
 	look.moved:connect(function(delta: Vector2, position: Vector2, active: boolean)
-		table.insert(moves, { delta, position, active })
+		table.insert(moves, { delta, position, active } :: { any })
 	end)
 
 	local bound: Vector3? = nil
@@ -693,7 +693,7 @@ local function runMouseTests()
 	RazorInput:unbind("MouseLookTest")
 	bound = nil
 	mouseMove(Vector2.new(2, 0))
-	assert(bound == nil, "unbind should detach the mouse look")
+	assert(not bound, "unbind should detach the mouse look")
 	look:destroy()
 	print("✅ Mouse look passed")
 
@@ -701,7 +701,7 @@ local function runMouseTests()
 	local drag = RazorInput.mouseLook({ button = "MouseButton2" })
 	local dragMoves: { { any } } = {}
 	drag.moved:connect(function(delta: Vector2, _position: Vector2, active: boolean)
-		table.insert(dragMoves, { delta, active })
+		table.insert(dragMoves, { delta, active } :: { any })
 	end)
 
 	mouseMove(Vector2.new(4, 0))
@@ -908,7 +908,7 @@ local function runVRTests()
 
 	local fireLog: { { any } } = {}
 	RazorInput:bindAction("VRFire", function(pressed: boolean, value: Vector3)
-		table.insert(fireLog, { pressed, value })
+		table.insert(fireLog, { pressed, value } :: { any })
 	end, "VRRightTrigger")
 
 	RazorInput:input(mockGamepad(Enum.KeyCode.ButtonR2, Enum.UserInputState.Begin, Vector3.new(0, 0, 0.8)) :: any)
@@ -956,7 +956,7 @@ local function runVRTests()
 
 	local moves: { { any } } = {}
 	hand.moved:connect(function(world: CFrame, localCFrame: CFrame, tracked: boolean)
-		table.insert(moves, { world, localCFrame, tracked })
+		table.insert(moves, { world, localCFrame, tracked } :: { any })
 	end)
 
 	VR._setPose("RightHand", CFrame.new(1, 0, -2))
@@ -983,7 +983,7 @@ local function runVRTests()
 	-- Bound to an axis: action(tracked, worldPosition).
 	local bound: { { any } } = {}
 	RazorInput:bindAxis("VRAim", function(active: boolean, value: Vector3)
-		table.insert(bound, { active, value })
+		table.insert(bound, { active, value } :: { any })
 	end, hand)
 	VR._setPose("RightHand", CFrame.new(0, 1, 0))
 	VR._step()
@@ -1041,8 +1041,8 @@ local function runVRTests()
 	VR.pulse("Left")
 	VR.stopHaptics("Left")
 	VR.stopHaptics()
-	assert(not pcall(VR.pulse, "Middle"), "pulse should reject an unknown hand")
-	assert(not pcall(VR.hand, "Middle"), "hand should reject an unknown hand")
+	assert(not pcall(VR.pulse, "Middle" :: any), "pulse should reject an unknown hand")
+	assert(not pcall(VR.hand, "Middle" :: any), "hand should reject an unknown hand")
 	print("✅ VR haptics passed")
 
 	camera.CFrame = savedCFrame
@@ -1089,7 +1089,7 @@ local function runHapticsTests()
 	local right = folder:FindFirstChild("PulseRight") :: HapticEffect
 	assert(left and left.Position.X < 0 and left.Radius < 3, "Left should aim at the left side")
 	assert(right and right.Position.X > 0 and right.Radius < 3, "Right should aim at the right side")
-	assert(not pcall(Haptics.pulse, 1, 0.1, "Middle"), "pulse should reject an unknown side")
+	assert(not pcall(Haptics.pulse, 1, 0.1, "Middle" :: any), "pulse should reject an unknown side")
 
 	-- Waveforms replace the pulse on their side, with values clamped.
 	Haptics.waveform({
@@ -1111,13 +1111,13 @@ local function runHapticsTests()
 	count = #folder:GetChildren()
 	Haptics.play("UIClick")
 	assert(#folder:GetChildren() == count, "Replaying a preset should reuse its effect")
-	assert(not pcall(Haptics.play, "Rumble"), "play should reject an unknown preset")
+	assert(not pcall(Haptics.play, "Rumble" :: any), "play should reject an unknown preset")
 
 	-- VR.pulse is a shortcut aimed at one hand.
 	RazorInput.VR.pulse("Left", 0.4, 0.05)
 	keys = left:GetWaveformKeys()
 	assert(near(keys[1].Value, 0.4) and near(keys[2].Time, 50), "VR.pulse should pulse that hand's side")
-	assert(not pcall(RazorInput.VR.pulse, "Both"), "VR.pulse should only take a hand")
+	assert(not pcall(RazorInput.VR.pulse, "Both" :: any), "VR.pulse should only take a hand")
 
 	-- Turned off, calls do nothing.
 	Haptics.pulse(0.3)
@@ -1132,7 +1132,7 @@ local function runHapticsTests()
 
 	Haptics.stop("Left")
 	Haptics.stop()
-	assert(not pcall(Haptics.stop, "Middle"), "stop should reject an unknown side")
+	assert(not pcall(Haptics.stop, "Middle" :: any), "stop should reject an unknown side")
 	print("✅ Haptics passed")
 end
 
